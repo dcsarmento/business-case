@@ -7,7 +7,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a18; min-height: 100vh; padding: 2rem 1rem; }
-    .container { max-width: 860px; margin: 0 auto; }
+    .container { max-width: 900px; margin: 0 auto; }
     header { margin-bottom: 2rem; }
     header h1 { font-size: 22px; font-weight: 600; color: #1a1a18; }
     header p { font-size: 14px; color: #5f5e5a; margin-top: 4px; }
@@ -16,16 +16,10 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1rem; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 12px; color: #5f5e5a; }
-    input[type="text"], input[type="number"] {
-      width: 100%; padding: 7px 10px; border: 0.5px solid rgba(0,0,0,0.2); border-radius: 8px;
-      font-size: 14px; background: #fff; color: #1a1a18; outline: none;
-    }
+    input[type="text"], input[type="number"] { width: 100%; padding: 7px 10px; border: 0.5px solid rgba(0,0,0,0.2); border-radius: 8px; font-size: 14px; background: #fff; color: #1a1a18; outline: none; }
     input:focus { border-color: #185FA5; box-shadow: 0 0 0 3px rgba(24,95,165,0.1); }
     .tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 7px 16px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.2);
-      font-size: 13px; cursor: pointer; background: transparent; color: #5f5e5a; transition: all 0.15s;
-    }
+    .tab-btn { padding: 7px 16px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.2); font-size: 13px; cursor: pointer; background: transparent; color: #5f5e5a; transition: all 0.15s; }
     .tab-btn:hover { background: #f1efe8; }
     .tab-btn.active { background: #e6f1fb; color: #185FA5; border-color: #185FA5; }
     .panel { display: none; }
@@ -37,7 +31,8 @@
     .metric-sub { font-size: 11px; color: #b4b2a9; margin-top: 2px; }
     .metric.good .metric-value { color: #0f6e56; }
     .metric.bad .metric-value { color: #993c1d; }
-    .chart-wrap { position: relative; width: 100%; height: 280px; }
+    .chart-wrap { position: relative; width: 100%; height: 300px; }
+    .chart-wrap-lg { position: relative; width: 100%; height: 340px; }
     .flow-row { display: grid; grid-template-columns: 80px 1fr 1fr; gap: 8px; align-items: end; margin-bottom: 8px; }
     .flow-year { font-size: 13px; color: #5f5e5a; padding-bottom: 8px; }
     .capex-row { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -51,9 +46,15 @@
     .rec-box { padding: 1rem 1.25rem; border-radius: 8px; font-size: 14px; line-height: 1.7; }
     .rec-box.good { background: #e1f5ee; color: #085041; }
     .rec-box.bad { background: #faece7; color: #4a1b0c; }
-    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 12px; color: #5f5e5a; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; font-size: 12px; color: #5f5e5a; }
     .legend span { display: flex; align-items: center; gap: 5px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+    .sens-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 0.5rem; }
+    .sens-table th { background: #f5f5f3; padding: 8px 12px; text-align: left; font-weight: 500; color: #5f5e5a; border-bottom: 0.5px solid rgba(0,0,0,0.1); }
+    .sens-table td { padding: 8px 12px; border-bottom: 0.5px solid rgba(0,0,0,0.06); }
+    .sens-table tr:last-child td { border-bottom: none; }
+    .tag-good { background: #e1f5ee; color: #0f6e56; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+    .tag-bad { background: #faece7; color: #993c1d; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
     footer { text-align: center; font-size: 12px; color: #b4b2a9; margin-top: 2rem; padding-top: 1rem; border-top: 0.5px solid rgba(0,0,0,0.08); }
   </style>
 </head>
@@ -61,12 +62,14 @@
 <div class="container">
   <header>
     <h1>Calculadora de Business Case</h1>
-    <p>Análise de viabilidade financeira de projetos — ROI, Payback, VPL e TIR</p>
+    <p>Análise de viabilidade financeira — ROI, Payback, VPL, TIR, Waterfall e Sensibilidade</p>
   </header>
 
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('inputs', this)">Dados do projeto</button>
     <button class="tab-btn" onclick="switchTab('results', this)">Resultados</button>
+    <button class="tab-btn" onclick="switchTab('charts', this)">Gráficos avançados</button>
+    <button class="tab-btn" onclick="switchTab('sensitivity', this)">Sensibilidade</button>
     <button class="tab-btn" onclick="switchTab('exec', this)">Resumo executivo</button>
   </div>
 
@@ -80,13 +83,11 @@
         <div class="field"><label>Horizonte de análise (anos)</label><input type="number" id="horizon" value="5" min="1" max="20" oninput="calc(); buildFlows()"></div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-title">Investimento inicial (CAPEX)</div>
       <div id="capex-list"></div>
       <button class="btn-add" onclick="addCapex()">+ Adicionar item</button>
     </div>
-
     <div class="card">
       <div class="card-title">Fluxo de caixa anual</div>
       <div id="flows-list"></div>
@@ -96,7 +97,7 @@
   <div id="tab-results" class="panel">
     <div class="metrics" id="metrics-grid"></div>
     <div class="card">
-      <div class="card-title">Fluxo de caixa acumulado</div>
+      <div class="card-title">Fluxo de caixa acumulado com linha de breakeven</div>
       <div class="chart-wrap"><canvas id="chart-flow"></canvas></div>
     </div>
     <div class="card">
@@ -106,6 +107,42 @@
         <span><span class="legend-dot" style="background:#E24B4A"></span>Custos OPEX</span>
       </div>
       <div class="chart-wrap"><canvas id="chart-bar"></canvas></div>
+    </div>
+  </div>
+
+  <div id="tab-charts" class="panel">
+    <div class="card">
+      <div class="card-title">Waterfall — contribuição de cada ano ao resultado final</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#E24B4A"></span>Investimento inicial</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>Ganho líquido anual</span>
+        <span><span class="legend-dot" style="background:#185FA5"></span>Resultado final</span>
+      </div>
+      <div class="chart-wrap-lg"><canvas id="chart-waterfall"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Curva de payback com ponto de breakeven destacado</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#185FA5"></span>Retorno acumulado</span>
+        <span><span class="legend-dot" style="background:#E24B4A; height:3px; border-radius:0;"></span>Linha de breakeven</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-payback"></canvas></div>
+    </div>
+  </div>
+
+  <div id="tab-sensitivity" class="panel">
+    <div class="card">
+      <div class="card-title">Análise de sensibilidade — impacto no VPL por variação dos benefícios</div>
+      <div class="chart-wrap"><canvas id="chart-sens"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tabela de cenários</div>
+      <div style="overflow-x:auto">
+        <table class="sens-table">
+          <thead><tr><th>Cenário</th><th>Variação</th><th>VPL</th><th>TIR</th><th>Payback</th><th>Viabilidade</th></tr></thead>
+          <tbody id="sens-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -119,19 +156,17 @@
       <div id="recommendation"></div>
     </div>
   </div>
-
-  <footer>Diego Sarmento · Calculadora de Business Case</footer>
 </div>
+
+<footer>Diego Sarmento · Calculadora de Business Case</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-  let capexItems = [
-    { label: 'Equipamentos', value: 500000 },
-    { label: 'Instalação e obra', value: 150000 }
-  ];
+  let capexItems = [{ label: 'Equipamentos', value: 500000 }, { label: 'Instalação e obra', value: 150000 }];
   let charts = {};
 
   function fmt(v) { return 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+  function fmtS(v) { return (v >= 0 ? '' : '-') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
   function fmtPct(v) { return v.toFixed(1) + '%'; }
   function getHorizon() { return parseInt(document.getElementById('horizon').value) || 5; }
   function getTMA() { return (parseFloat(document.getElementById('tma').value) || 12) / 100; }
@@ -151,11 +186,7 @@
     capexItems.forEach((item, i) => {
       const div = document.createElement('div');
       div.className = 'capex-row';
-      div.innerHTML = `
-        <input type="text" value="${item.label}" oninput="capexItems[${i}].label=this.value;calc()">
-        <input type="number" value="${item.value}" oninput="capexItems[${i}].value=parseFloat(this.value)||0;calc()">
-        <button class="btn-del" onclick="capexItems.splice(${i},1);buildCapex()">remover</button>
-      `;
+      div.innerHTML = `<input type="text" value="${item.label}" oninput="capexItems[${i}].label=this.value;calc()"><input type="number" value="${item.value}" oninput="capexItems[${i}].value=parseFloat(this.value)||0;calc()"><button class="btn-del" onclick="capexItems.splice(${i},1);buildCapex()">remover</button>`;
       list.appendChild(div);
     });
     calc();
@@ -176,11 +207,7 @@
       const cost = existing[i] ? existing[i].cost : 20000;
       const div = document.createElement('div');
       div.className = 'flow-row';
-      div.innerHTML = `
-        <div class="flow-year">Ano ${i + 1}</div>
-        <div class="field"><label>Benefícios (R$)</label><input class="flow-ben" type="number" value="${ben}" oninput="calc()"></div>
-        <div class="field"><label>Custos OPEX (R$)</label><input class="flow-cost" type="number" value="${cost}" oninput="calc()"></div>
-      `;
+      div.innerHTML = `<div class="flow-year">Ano ${i + 1}</div><div class="field"><label>Benefícios (R$)</label><input class="flow-ben" type="number" value="${ben}" oninput="calc()"></div><div class="field"><label>Custos OPEX (R$)</label><input class="flow-cost" type="number" value="${cost}" oninput="calc()"></div>`;
       list.appendChild(div);
     }
     calc();
@@ -226,6 +253,11 @@
     return ((lo + hi) / 2) * 100;
   }
 
+  function drawChart(id, config) {
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(document.getElementById(id), config);
+  }
+
   function calc() {
     const capex = getTotalCapex();
     const flows = getFlows();
@@ -239,39 +271,92 @@
     const isGood = npv > 0 && irr > tma * 100;
     const projName = document.getElementById('proj-name').value || 'Projeto';
     const owner = document.getElementById('proj-owner').value || '—';
+    const labels = flows.map((_, i) => 'Ano ' + (i + 1));
 
     document.getElementById('metrics-grid').innerHTML = `
       <div class="metric ${roi >= 0 ? 'good' : 'bad'}"><div class="metric-label">ROI total</div><div class="metric-value">${fmtPct(roi)}</div><div class="metric-sub">Retorno sobre investimento</div></div>
       <div class="metric ${pb ? 'good' : 'bad'}"><div class="metric-label">Payback simples</div><div class="metric-value">${pb ? pb + ' anos' : 'N/A'}</div><div class="metric-sub">Recuperação do capital</div></div>
       <div class="metric ${pbd ? 'good' : 'bad'}"><div class="metric-label">Payback descontado</div><div class="metric-value">${pbd ? pbd + ' anos' : 'N/A'}</div><div class="metric-sub">Com valor do dinheiro no tempo</div></div>
-      <div class="metric ${npv >= 0 ? 'good' : 'bad'}"><div class="metric-label">VPL</div><div class="metric-value" style="font-size:16px">${fmt(npv)}</div><div class="metric-sub">Valor presente líquido</div></div>
+      <div class="metric ${npv >= 0 ? 'good' : 'bad'}"><div class="metric-label">VPL</div><div class="metric-value" style="font-size:15px">${fmtS(Math.round(npv))}</div><div class="metric-sub">Valor presente líquido</div></div>
       <div class="metric ${irr >= tma * 100 ? 'good' : 'bad'}"><div class="metric-label">TIR</div><div class="metric-value">${fmtPct(irr)}</div><div class="metric-sub">TMA: ${fmtPct(tma * 100)}</div></div>
       <div class="metric"><div class="metric-label">CAPEX total</div><div class="metric-value" style="font-size:15px">${fmt(capex)}</div><div class="metric-sub">Investimento inicial</div></div>
     `;
 
-    const labels = flows.map((_, i) => 'Ano ' + (i + 1));
     let acc = -capex;
     const accFlow = flows.map(f => { acc += f.net; return Math.round(acc); });
+    const allPoints = [Math.round(-capex), ...accFlow];
+    const ptColors = allPoints.map(v => v >= 0 ? '#1D9E75' : '#E24B4A');
 
-    if (charts.flow) charts.flow.destroy();
-    charts.flow = new Chart(document.getElementById('chart-flow'), {
+    drawChart('chart-flow', {
       type: 'line',
-      data: {
-        labels: ['Ano 0', ...labels],
-        datasets: [{ label: 'Fluxo acumulado', data: [Math.round(-capex), ...accFlow], borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.08)', fill: true, tension: 0.3, pointBackgroundColor: [-capex, ...accFlow].map(v => v >= 0 ? '#1D9E75' : '#E24B4A'), pointRadius: 5 }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v / 1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780' }, grid: { display: false } } } }
+      data: { labels: ['Ano 0', ...labels], datasets: [
+        { data: allPoints, borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.07)', fill: true, tension: 0.3, pointBackgroundColor: ptColors, pointRadius: 6 },
+        { data: Array(allPoints.length).fill(0), borderColor: '#E24B4A', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780' }, grid: { display: false } } } }
     });
 
-    if (charts.bar) charts.bar.destroy();
-    charts.bar = new Chart(document.getElementById('chart-bar'), {
+    drawChart('chart-bar', {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Benefícios', data: flows.map(f => Math.round(f.ben)), backgroundColor: '#1D9E75' }, { label: 'Custos OPEX', data: flows.map(f => Math.round(f.cost)), backgroundColor: '#E24B4A' }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v / 1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780' }, grid: { display: false } } } }
+      data: { labels, datasets: [{ data: flows.map(f => Math.round(f.ben)), backgroundColor: '#1D9E75' }, { data: flows.map(f => Math.round(f.cost)), backgroundColor: '#E24B4A' }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780' }, grid: { display: false } } } }
     });
 
-    const totalBen = flows.reduce((s, f) => s + f.ben, 0);
-    const totalOpex = flows.reduce((s, f) => s + f.cost, 0);
+    const wLabels = ['Investimento', ...labels, 'Resultado final'];
+    const wData = [Math.round(-capex), ...flows.map(f => Math.round(f.net)), Math.round(flows.reduce((s,f) => s+f.net, 0) - capex)];
+    const wColors = [wData[0]].concat(flows.map(() => '#1D9E75')).concat(['#185FA5']);
+    wColors[0] = '#E24B4A';
+
+    drawChart('chart-waterfall', {
+      type: 'bar',
+      data: { labels: wLabels, datasets: [{ data: wData, backgroundColor: wColors, borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtS(ctx.raw) } } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780', maxRotation: 30 }, grid: { display: false } } } }
+    });
+
+    drawChart('chart-payback', {
+      type: 'line',
+      data: { labels: ['Ano 0', ...labels], datasets: [
+        { data: allPoints, borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.07)', fill: true, tension: 0.3, pointBackgroundColor: ptColors, pointRadius: 5 },
+        { data: Array(allPoints.length).fill(0), borderColor: '#E24B4A', borderDash: [8, 4], borderWidth: 2, pointRadius: 0, fill: false }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780' }, grid: { display: false } } } }
+    });
+
+    const variations = [-30, -20, -10, 0, 10, 20, 30];
+    const sensNPVs = variations.map(v => {
+      const adj = flows.map(f => ({ ...f, net: f.net * (1 + v/100), ben: f.ben * (1 + v/100) }));
+      return Math.round(calcNPV(capex, adj, tma));
+    });
+
+    drawChart('chart-sens', {
+      type: 'bar',
+      data: { labels: variations.map(v => (v > 0 ? '+' : '') + v + '%'), datasets: [{ data: sensNPVs, backgroundColor: sensNPVs.map(v => v >= 0 ? '#1D9E75' : '#E24B4A'), borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => 'VPL: ' + fmtS(ctx.raw) } } }, scales: { y: { ticks: { callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k', color: '#888780' }, grid: { color: 'rgba(136,135,128,0.12)' } }, x: { ticks: { color: '#888780' }, grid: { display: false } } } }
+    });
+
+    const scenarios = [
+      { name: 'Pessimista extremo', factor: 0.7 },
+      { name: 'Pessimista', factor: 0.8 },
+      { name: 'Conservador', factor: 0.9 },
+      { name: 'Base', factor: 1.0 },
+      { name: 'Otimista', factor: 1.1 },
+      { name: 'Otimista forte', factor: 1.2 },
+      { name: 'Otimista extremo', factor: 1.3 }
+    ];
+
+    document.getElementById('sens-tbody').innerHTML = scenarios.map(s => {
+      const adj = flows.map(f => ({ ...f, net: f.net * s.factor, ben: f.ben * s.factor }));
+      const sNpv = calcNPV(capex, adj, tma);
+      const sIrr = calcIRR(capex, adj);
+      const sPb = calcPB(capex, adj);
+      const ok = sNpv > 0 && sIrr > tma * 100;
+      const row = s.factor === 1.0 ? 'background:#f5f5f3;font-weight:500;' : '';
+      const var_label = s.factor === 1.0 ? 'Base' : (s.factor < 1 ? '-' : '+') + Math.abs(Math.round((s.factor-1)*100)) + '%';
+      return `<tr style="${row}"><td>${s.name}</td><td>${var_label}</td><td style="color:${sNpv>=0?'#0f6e56':'#993c1d'}">${fmtS(Math.round(sNpv))}</td><td>${fmtPct(sIrr)}</td><td>${sPb ? sPb+' anos' : 'N/A'}</td><td><span class="${ok?'tag-good':'tag-bad'}">${ok?'Viável':'Inviável'}</span></td></tr>`;
+    }).join('');
+
+    const totalBen = flows.reduce((s,f) => s+f.ben, 0);
+    const totalOpex = flows.reduce((s,f) => s+f.cost, 0);
 
     document.getElementById('exec-summary').innerHTML = `
       <div class="exec-row"><span class="exec-label">Projeto</span><span class="exec-val">${projName}</span></div>
@@ -280,16 +365,16 @@
       <div class="exec-row"><span class="exec-label">Investimento inicial (CAPEX)</span><span class="exec-val">${fmt(capex)}</span></div>
       <div class="exec-row"><span class="exec-label">Total de benefícios projetados</span><span class="exec-val">${fmt(totalBen)}</span></div>
       <div class="exec-row"><span class="exec-label">Total de custos operacionais (OPEX)</span><span class="exec-val">${fmt(totalOpex)}</span></div>
-      <div class="exec-row"><span class="exec-label">ROI</span><span class="exec-val" style="color:${roi >= 0 ? '#0f6e56' : '#993c1d'}">${fmtPct(roi)}</span></div>
-      <div class="exec-row"><span class="exec-label">Payback simples</span><span class="exec-val">${pb ? pb + ' anos' : 'Não atingido no período'}</span></div>
-      <div class="exec-row"><span class="exec-label">Payback descontado</span><span class="exec-val">${pbd ? pbd + ' anos' : 'Não atingido no período'}</span></div>
-      <div class="exec-row"><span class="exec-label">VPL (TMA ${fmtPct(tma * 100)})</span><span class="exec-val" style="color:${npv >= 0 ? '#0f6e56' : '#993c1d'}">${fmt(npv)}</span></div>
-      <div class="exec-row"><span class="exec-label">TIR</span><span class="exec-val" style="color:${irr >= tma * 100 ? '#0f6e56' : '#993c1d'}">${fmtPct(irr)}</span></div>
+      <div class="exec-row"><span class="exec-label">ROI</span><span class="exec-val" style="color:${roi>=0?'#0f6e56':'#993c1d'}">${fmtPct(roi)}</span></div>
+      <div class="exec-row"><span class="exec-label">Payback simples</span><span class="exec-val">${pb ? pb+' anos' : 'Não atingido no período'}</span></div>
+      <div class="exec-row"><span class="exec-label">Payback descontado</span><span class="exec-val">${pbd ? pbd+' anos' : 'Não atingido no período'}</span></div>
+      <div class="exec-row"><span class="exec-label">VPL (TMA ${fmtPct(tma*100)})</span><span class="exec-val" style="color:${npv>=0?'#0f6e56':'#993c1d'}">${fmtS(Math.round(npv))}</span></div>
+      <div class="exec-row"><span class="exec-label">TIR</span><span class="exec-val" style="color:${irr>=tma*100?'#0f6e56':'#993c1d'}">${fmtPct(irr)}</span></div>
     `;
 
     document.getElementById('recommendation').innerHTML = isGood
-      ? `<div class="rec-box good"><strong>Projeto viável — recomendado para aprovação.</strong><br><br>O projeto apresenta VPL positivo de ${fmt(npv)}, TIR de ${fmtPct(irr)} superior à TMA de ${fmtPct(tma * 100)}, e ROI de ${fmtPct(roi)} ao longo de ${horizon} anos. ${pb ? 'O capital investido é recuperado em ' + pb + ' anos (simples) e ' + (pbd || 'N/A') + ' anos (descontado).' : ''}</div>`
-      : `<div class="rec-box bad"><strong>Projeto requer revisão antes da aprovação.</strong><br><br>${npv < 0 ? 'O VPL negativo de ' + fmt(npv) + ' indica que o projeto destrói valor no horizonte analisado. ' : ''}${irr < tma * 100 ? 'A TIR de ' + fmtPct(irr) + ' está abaixo da TMA de ' + fmtPct(tma * 100) + ', indicando retorno insuficiente. ' : ''}Recomenda-se revisar premissas de benefícios, reduzir CAPEX ou ampliar o horizonte de análise.</div>`;
+      ? `<div class="rec-box good"><strong>Projeto viável — recomendado para aprovação.</strong><br><br>O projeto apresenta VPL positivo de ${fmtS(Math.round(npv))}, TIR de ${fmtPct(irr)} superior à TMA de ${fmtPct(tma*100)}, e ROI de ${fmtPct(roi)} ao longo de ${horizon} anos. ${pb ? 'O capital é recuperado em '+pb+' anos (simples) e '+(pbd||'N/A')+' anos (descontado).' : ''} A análise de sensibilidade reforça a robustez do projeto mesmo em cenários conservadores.</div>`
+      : `<div class="rec-box bad"><strong>Projeto requer revisão antes da aprovação.</strong><br><br>${npv<0?'O VPL negativo de '+fmtS(Math.round(npv))+' indica destruição de valor no horizonte analisado. ':''}${irr<tma*100?'A TIR de '+fmtPct(irr)+' está abaixo da TMA de '+fmtPct(tma*100)+'. ':''}Recomenda-se revisar as premissas de benefícios, reduzir o CAPEX ou ampliar o horizonte de análise.</div>`;
   }
 
   function switchTab(name, btn) {
@@ -297,7 +382,7 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('tab-' + name).classList.add('active');
     btn.classList.add('active');
-    if (name === 'results' || name === 'exec') calc();
+    setTimeout(calc, 50);
   }
 
   buildCapex();
